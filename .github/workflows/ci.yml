@@ -19,7 +19,9 @@ jobs:
         run: python -m ruff check .
       - name: Unit tests (offline)
         run: python -m pytest
-      - name: Offline smoke experiment
+      - name: Offline smoke experiment and dashboard
         run: |
           python -m tw_quant_lab.cli_data --source sample
           python -m tw_quant_lab.cli_experiment
+          python -m tw_quant_lab.cli_dashboard
+          test -s reports/dashboard/index.html

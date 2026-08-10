@@ -35,9 +35,13 @@ tw-quant-experiment = "tw_quant_lab.cli_experiment:main"
 tw-quant-report = "tw_quant_lab.cli_report:main"
 tw-quant-walk-forward = "tw_quant_lab.cli_walk_forward:main"
 tw-quant-hypothesis = "tw_quant_lab.cli_hypothesis:main"
+tw-quant-dashboard = "tw_quant_lab.cli_dashboard:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tw_quant_lab = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-markers"

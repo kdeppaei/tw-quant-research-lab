@@ -58,7 +58,8 @@ src/tw_quant_lab/
 ├── portfolio.py    Top-K weights and proportional costs
 ├── backtest.py     delayed-execution portfolio simulation
 ├── metrics.py      return, risk, activity, and benchmark statistics
-└── reporting.py    CSV/JSON/PNG/Markdown artifacts
+├── reporting.py    CSV/JSON/PNG/Markdown artifacts
+└── dashboard.py    self-contained offline HTML dashboard builder
 ```
 
 ## Quick start on Ubuntu / WSL
@@ -71,6 +72,7 @@ make test
 make data
 make experiment
 make report
+make dashboard
 ```
 
 Equivalent commands when `make` is unavailable:
@@ -81,7 +83,13 @@ python -m pytest
 python -m tw_quant_lab.cli_data --source sample
 python -m tw_quant_lab.cli_experiment
 python -m tw_quant_lab.cli_report
+python -m tw_quant_lab.cli_dashboard
 ```
+
+The final command creates a self-contained dashboard at
+`reports/dashboard/index.html`. Double-click that file; it needs no web server, CDN, or
+network connection. Its strategy selector, KPI cards, equity/benchmark chart, drawdown,
+monthly turnover, and return table are rendered from embedded experiment data.
 
 Real Yahoo download is an explicit, networked operation and is not used by CI. The
 walk-forward command is local-only after the Parquet cache exists:
@@ -89,6 +97,9 @@ walk-forward command is local-only after the Parquet cache exists:
 ```bash
 python -m tw_quant_lab.cli_data --config configs/real_data.yaml --source yahoo
 python -m tw_quant_lab.cli_walk_forward --config configs/real_data.yaml
+python -m tw_quant_lab.cli_dashboard \
+  --input reports/real_data_generated \
+  --output reports/dashboard/real.html
 ```
 
 ## Feature definitions
@@ -208,7 +219,8 @@ requires data after 2026-08-10 or a separate untouched dataset.
 - Costs are deducted on every rebalance and tested numerically.
 - `test_no_lookahead.py` changes every future OHLCV value and verifies that past
   features and momentum scores remain byte-for-byte equivalent.
-- CI runs ruff, 15 offline tests, and a no-network smoke experiment on `ubuntu-latest`.
+- CI runs ruff, 18 offline tests, and a no-network smoke experiment that also builds the
+  standalone dashboard on `ubuntu-latest`.
 
 ## Reproducibility
 

@@ -18,6 +18,7 @@ data/sample/*.parquet
 reports/generated/
 reports/real_data_generated/
 reports/hypothesis_lower_turnover_generated/
+reports/dashboard/
 
 # Editors and operating systems
 .idea/

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>__DASHBOARD_TITLE__</title>
+  <style>
+    :root {
+      --ink: #132238;
+      --muted: #5e6f82;
+      --paper: #f4f1e9;
+      --surface: #fffdf8;
+      --line: #d9d4c8;
+      --navy: #173b57;
+      --cyan: #0c8b8f;
+      --coral: #dc6858;
+      --gold: #c99533;
+      --green: #23805f;
+      --red: #b84a42;
+      --shadow: 0 14px 38px rgba(27, 48, 67, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 90% -10%, rgba(12, 139, 143, 0.13), transparent 34rem),
+        var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .shell { width: min(1440px, calc(100% - 40px)); margin: 0 auto; padding: 30px 0 52px; }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 28px;
+      padding: 24px 26px;
+      color: white;
+      border-radius: 22px;
+      background: linear-gradient(128deg, #102b43, #174761 72%, #126c72);
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: #9fe2dc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; max-width: 780px; font-family: Georgia, serif; font-size: clamp(27px, 3vw, 43px); line-height: 1.08; }
+    .subtitle { margin: 12px 0 0; max-width: 780px; color: #d6e4e8; line-height: 1.55; }
+    .controls { min-width: 220px; }
+    label { display: block; margin-bottom: 8px; color: #c5dadd; font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.08em; }
+    select {
+      width: 100%;
+      padding: 12px 38px 12px 13px;
+      color: var(--ink);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 10px;
+      background: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 2px 20px; }
+    .chip { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,253,248,0.72); color: var(--muted); font-size: 12px; }
+    .warning { color: #6e4b0e; border-color: #e1c27d; background: #fff3d7; font-weight: 700; }
+    .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 13px; margin-bottom: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: var(--shadow); }
+    .kpi { min-height: 126px; padding: 17px; border-top: 4px solid var(--cyan); }
+    .kpi:nth-child(2) { border-top-color: var(--navy); }
+    .kpi:nth-child(3) { border-top-color: var(--gold); }
+    .kpi:nth-child(4) { border-top-color: var(--coral); }
+    .kpi:nth-child(5) { border-top-color: var(--green); }
+    .kpi:nth-child(6) { border-top-color: #7564a8; }
+    .kpi-label { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .kpi-value { margin: 12px 0 5px; font-family: Georgia, serif; font-size: 27px; font-weight: 700; }
+    .kpi-note { color: var(--muted); font-size: 11px; }
+    .chart-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .panel { padding: 20px 20px 16px; }
+    .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 8px; }
+    h2 { margin: 0; font-family: Georgia, serif; font-size: 21px; }
+    .panel-note { color: var(--muted); font-size: 12px; }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .grid-line { stroke: #e8e3d9; stroke-width: 1; }
+    .axis-label { fill: #718093; font-size: 11px; }
+    .path-strategy { fill: none; stroke: var(--cyan); stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+    .path-benchmark { fill: none; stroke: var(--navy); stroke-width: 1.8; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
+    .drawdown-area { fill: rgba(220, 104, 88, 0.2); stroke: var(--coral); stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+    .legend { display: flex; gap: 18px; margin: 3px 0 0 48px; color: var(--muted); font-size: 11px; }
+    .legend span::before { content: ""; display: inline-block; width: 19px; height: 3px; margin: 0 7px 3px 0; border-radius: 9px; background: var(--cyan); }
+    .legend span:last-child::before { height: 2px; background: var(--navy); }
+    .lower-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 18px; margin-bottom: 18px; }
+    .method-list { display: grid; gap: 14px; margin-top: 19px; }
+    .method-row { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+    .step { display: grid; place-items: center; width: 32px; height: 32px; color: white; border-radius: 50%; background: var(--navy); font-weight: 800; }
+    .method-row strong { display: block; margin-bottom: 4px; }
+    .method-row p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    table { width: 100%; min-width: 790px; border-collapse: separate; border-spacing: 4px; }
+    th { padding: 7px; color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    td { padding: 9px 7px; border-radius: 6px; background: #f3f0e9; text-align: center; font-size: 12px; }
+    td.year { color: var(--ink); background: transparent; font-weight: 800; }
+    .return-positive { color: #155f46; background: #d9eee5; }
+    .return-negative { color: #8e302b; background: #f6ddd8; }
+    .return-flat { color: var(--muted); }
+    footer { display: flex; justify-content: space-between; gap: 20px; padding: 16px 4px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    footer strong { color: var(--ink); }
+    @media (max-width: 1100px) {
+      .kpis { grid-template-columns: repeat(3, 1fr); }
+      .chart-grid, .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .shell { width: min(100% - 22px, 1440px); padding-top: 12px; }
+      .topbar { flex-direction: column; padding: 20px; border-radius: 16px; }
+      .controls { width: 100%; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpi { min-height: 112px; }
+      .panel { padding: 16px 12px 13px; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Research dashboard · offline artifact</p>
+        <h1>__DASHBOARD_TITLE__</h1>
+        <p class="subtitle">Leakage-aware daily research with next-bar execution, explicit Taiwan transaction costs, and benchmark-relative reporting.</p>
+      </div>
+      <div class="controls">
+        <label for="strategy-select">Displayed strategy</label>
+        <select id="strategy-select" aria-label="Displayed strategy"></select>
+      </div>
+    </header>
+
+    <section class="meta-strip" aria-label="Dataset metadata">
+      <span class="chip" id="dataset-kind"></span>
+      <span class="chip" id="dataset-range"></span>
+      <span class="chip" id="dataset-size"></span>
+      <span class="chip warning" id="dataset-warning"></span>
+    </section>
+
+    <section class="kpis" aria-label="Performance summary">
+      <article class="card kpi"><div class="kpi-label">Total return</div><div class="kpi-value" id="kpi-return">—</div><div class="kpi-note" id="kpi-benchmark">Benchmark —</div></article>
+      <article class="card kpi"><div class="kpi-label">CAGR</div><div class="kpi-value" id="kpi-cagr">—</div><div class="kpi-note">Annualized compound growth</div></article>
+      <article class="card kpi"><div class="kpi-label">Sharpe ratio</div><div class="kpi-value" id="kpi-sharpe">—</div><div class="kpi-note">Risk-free rate from config</div></article>
+      <article class="card kpi"><div class="kpi-label">Maximum drawdown</div><div class="kpi-value" id="kpi-drawdown">—</div><div class="kpi-note">Peak-to-trough historical loss</div></article>
+      <article class="card kpi"><div class="kpi-label">Two-way turnover</div><div class="kpi-value" id="kpi-turnover">—</div><div class="kpi-note">Sum of buy + sell weight changes</div></article>
+      <article class="card kpi"><div class="kpi-label">Average exposure</div><div class="kpi-value" id="kpi-exposure">—</div><div class="kpi-note" id="kpi-trades">Changed weights —</div></article>
+    </section>
+
+    <section class="chart-grid">
+      <article class="card panel">
+        <div class="panel-head"><h2>Equity curve</h2><span class="panel-note">Growth of 1.0 · open-to-open</span></div>
+        <svg id="equity-chart" viewBox="0 0 900 330" role="img" aria-label="Strategy and benchmark equity curves"></svg>
+        <div class="legend"><span>Strategy</span><span>0050 benchmark</span></div>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><h2>Drawdown</h2><span class="panel-note">Running peak comparison</span></div>
+        <svg id="drawdown-chart" viewBox="0 0 600 330" role="img" aria-label="Strategy drawdown curve"></svg>
+      </article>
+    </section>
+
+    <section class="lower-grid">
+      <article class="card panel">
+        <div class="panel-head"><h2>Monthly turnover</h2><span class="panel-note" id="cost-note">Modeled costs —</span></div>
+        <svg id="turnover-chart" viewBox="0 0 900 300" role="img" aria-label="Monthly portfolio turnover"></svg>
+      </article>
+      <article class="card panel">
+        <div class="panel-head"><h2>Research timing</h2><span class="panel-note">The invariant to remember</span></div>
+        <div class="method-list">
+          <div class="method-row"><span class="step">t</span><div><strong>Observe at close</strong><p>Features use only OHLCV available through close(t). Rolling warm-up values remain missing.</p></div></div>
+          <div class="method-row"><span class="step">+1</span><div><strong>Execute next open</strong><p>A close(t) score cannot trade at that same close. Target weights first execute at open(t+1).</p></div></div>
+          <div class="method-row"><span class="step">+6</span><div><strong>End five-session target</strong><p>The supervised label spans open(t+1) to open(t+6), relative to the same 0050 window.</p></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head"><h2>Monthly returns</h2><span class="panel-note">Strategy return by calendar month</span></div>
+      <div class="table-wrap"><table id="monthly-table" aria-label="Monthly strategy returns"></table></div>
+    </section>
+
+    <footer>
+      <span><strong>Research artifact only.</strong> Not investment advice, a live trading system, or evidence of HFT capability.</span>
+      <span id="generated-source"></span>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+    const dashboard = __DASHBOARD_DATA__;
+    const strategySelect = document.getElementById("strategy-select");
+    const strategyNames = Object.keys(dashboard.strategies);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    const labelName = (value) => value.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    const finite = (value) => value !== null && Number.isFinite(Number(value));
+    const pct = (value, digits = 1) => finite(value) ? `${(Number(value) * 100).toFixed(digits)}%` : "—";
+    const num = (value, digits = 2) => finite(value) ? Number(value).toFixed(digits) : "—";
+
+    for (const name of strategyNames) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = labelName(name);
+      strategySelect.appendChild(option);
+    }
+
+    const meta = dashboard.metadata;
+    document.getElementById("dataset-kind").textContent = meta.kind || "Research output";
+    document.getElementById("dataset-range").textContent = `${meta.data_start || "—"} → ${meta.data_end || "—"}`;
+    document.getElementById("dataset-size").textContent = `${meta.symbol_count || "—"} symbols · ${(meta.session_count || 0).toLocaleString()} sessions`;
+    document.getElementById("dataset-warning").textContent = String(meta.kind || "").startsWith("Synthetic") ? "Synthetic data · engineering evidence only" : "Static universe · survivorship bias disclosed";
+    document.getElementById("generated-source").textContent = `Source: ${meta.source}`;
+
+    function pathFor(values, x, y) {
+      return values.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(2)},${y(point).toFixed(2)}`).join(" ");
+    }
+
+    function lineChart(svg, daily) {
+      const width = 900, height = 330, left = 58, right = 18, top = 20, bottom = 38;
+      const plotWidth = width - left - right, plotHeight = height - top - bottom;
+      const strategy = daily.map((row) => Number(row.equity));
+      const benchmark = daily.map((row) => Number(row.benchmark));
+      const all = strategy.concat(benchmark).filter(Number.isFinite);
+      let low = Math.min(...all), high = Math.max(...all);
+      if (low === high) { low -= 0.1; high += 0.1; }
+      const pad = (high - low) * 0.08;
+      low -= pad; high += pad;
+      const x = (index) => left + (index / Math.max(1, daily.length - 1)) * plotWidth;
+      const y = (value) => top + (high - value) / (high - low) * plotHeight;
+      let markup = "";
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = low + (high - low) * tick / 4;
+        const py = y(value);
+        markup += `<line class="grid-line" x1="${left}" x2="${width-right}" y1="${py}" y2="${py}"/><text class="axis-label" x="${left-8}" y="${py+4}" text-anchor="end">${value.toFixed(1)}</text>`;
+      }
+      const dateIndexes = [0, Math.floor((daily.length - 1) / 2), daily.length - 1];
+      for (const index of dateIndexes) {
+        markup += `<text class="axis-label" x="${x(index)}" y="${height-10}" text-anchor="middle">${daily[index].date}</text>`;
+      }
+      markup += `<path class="path-benchmark" d="${pathFor(benchmark, x, y)}"/><path class="path-strategy" d="${pathFor(strategy, x, y)}"/>`;
+      svg.innerHTML = markup;
+    }
+
+    function drawdownChart(svg, daily) {
+      const width = 600, height = 330, left = 52, right = 16, top = 20, bottom = 38;
+      const plotWidth = width - left - right, plotHeight = height - top - bottom;
+      const values = daily.map((row) => Number(row.drawdown));
+      const low = Math.min(-0.01, ...values), high = 0;
+      const x = (index) => left + (index / Math.max(1, daily.length - 1)) * plotWidth;
+      const y = (value) => top + (high - value) / (high - low) * plotHeight;
+      let markup = "";
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = low + (high - low) * tick / 4;
+        const py = y(value);
+        markup += `<line class="grid-line" x1="${left}" x2="${width-right}" y1="${py}" y2="${py}"/><text class="axis-label" x="${left-7}" y="${py+4}" text-anchor="end">${pct(value,0)}</text>`;
+      }
+      const path = pathFor(values, x, y);
+      markup += `<path class="drawdown-area" d="M${x(0)},${y(0)} ${path.replace(/^M/, "L")} L${x(values.length-1)},${y(0)} Z"/>`;
+      markup += `<text class="axis-label" x="${x(0)}" y="${height-10}">${daily[0].date}</text><text class="axis-label" x="${x(daily.length-1)}" y="${height-10}" text-anchor="end">${daily[daily.length-1].date}</text>`;
+      svg.innerHTML = markup;
+    }
+
+    function turnoverChart(svg, daily) {
+      const grouped = new Map();
+      for (const row of daily) {
+        const key = row.date.slice(0, 7);
+        const item = grouped.get(key) || {turnover: 0, cost: 0};
+        item.turnover += Number(row.turnover || 0);
+        item.cost += Number(row.cost || 0);
+        grouped.set(key, item);
+      }
+      const entries = Array.from(grouped.entries());
+      const width = 900, height = 300, left = 55, right = 18, top = 18, bottom = 40;
+      const plotWidth = width - left - right, plotHeight = height - top - bottom;
+      const high = Math.max(0.01, ...entries.map((entry) => entry[1].turnover));
+      const barWidth = Math.max(1, plotWidth / entries.length * 0.72);
+      let markup = "";
+      for (let tick = 0; tick <= 4; tick++) {
+        const value = high * tick / 4;
+        const py = top + plotHeight - value / high * plotHeight;
+        markup += `<line class="grid-line" x1="${left}" x2="${width-right}" y1="${py}" y2="${py}"/><text class="axis-label" x="${left-8}" y="${py+4}" text-anchor="end">${value.toFixed(1)}</text>`;
+      }
+      entries.forEach(([key, value], index) => {
+        const x = left + index / Math.max(1, entries.length) * plotWidth;
+        const barHeight = value.turnover / high * plotHeight;
+        markup += `<rect x="${x}" y="${top+plotHeight-barHeight}" width="${barWidth}" height="${barHeight}" rx="1.5" fill="#0c8b8f" opacity="0.72"><title>${key}: turnover ${value.turnover.toFixed(2)}, cost ${value.cost.toFixed(3)}</title></rect>`;
+      });
+      const labelIndexes = [0, Math.floor((entries.length-1)/2), entries.length-1];
+      for (const index of labelIndexes) {
+        if (entries[index]) markup += `<text class="axis-label" x="${left + index / Math.max(1, entries.length) * plotWidth}" y="${height-10}" text-anchor="middle">${entries[index][0]}</text>`;
+      }
+      svg.innerHTML = markup;
+    }
+
+    function monthlyTable(records) {
+      const years = [...new Set(records.map((row) => row.year))].sort((a,b) => b-a);
+      const lookup = new Map(records.map((row) => [`${row.year}-${row.month}`, row.return]));
+      let markup = `<thead><tr><th>Year</th>${months.map((month) => `<th>${month}</th>`).join("")}</tr></thead><tbody>`;
+      for (const year of years) {
+        markup += `<tr><td class="year">${year}</td>`;
+        for (let month = 1; month <= 12; month++) {
+          const value = lookup.get(`${year}-${month}`);
+          const style = !finite(value) ? "return-flat" : value > 0.0005 ? "return-positive" : value < -0.0005 ? "return-negative" : "return-flat";
+          markup += `<td class="${style}">${finite(value) ? pct(value,1) : "—"}</td>`;
+        }
+        markup += "</tr>";
+      }
+      document.getElementById("monthly-table").innerHTML = markup + "</tbody>";
+    }
+
+    function render(name) {
+      const strategy = dashboard.strategies[name];
+      const metrics = strategy.metrics;
+      document.getElementById("kpi-return").textContent = pct(metrics.total_return);
+      document.getElementById("kpi-benchmark").textContent = `Benchmark ${pct(metrics.benchmark_total_return)}`;
+      document.getElementById("kpi-cagr").textContent = pct(metrics.cagr);
+      document.getElementById("kpi-sharpe").textContent = num(metrics.sharpe_ratio, 3);
+      document.getElementById("kpi-drawdown").textContent = pct(metrics.maximum_drawdown);
+      document.getElementById("kpi-turnover").textContent = num(metrics.turnover, 1);
+      document.getElementById("kpi-exposure").textContent = pct(metrics.exposure);
+      document.getElementById("kpi-trades").textContent = `Changed weights ${num(metrics.number_of_trades, 0)}`;
+      document.getElementById("cost-note").textContent = `Sum of cost fractions ${num(metrics.transaction_cost, 2)}`;
+      lineChart(document.getElementById("equity-chart"), strategy.daily);
+      drawdownChart(document.getElementById("drawdown-chart"), strategy.daily);
+      turnoverChart(document.getElementById("turnover-chart"), strategy.daily);
+      monthlyTable(strategy.monthly);
+    }
+
+    strategySelect.addEventListener("change", () => render(strategySelect.value));
+    render(strategyNames[0]);
+  </script>
+</body>
+</html>
