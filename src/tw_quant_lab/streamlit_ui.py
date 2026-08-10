@@ -111,6 +111,13 @@ def render_app(input_dir: str | Path) -> None:
           padding: .85rem 1rem; border-radius: 16px; min-height: 132px;}
         div[data-testid="stMetricValue"] {font-family: Georgia, serif; color: #102a3a;}
         [data-testid="stSidebar"] {border-right: 1px solid #cbd5d5;}
+        @media (max-width: 900px) {
+          div[data-testid="stHorizontalBlock"] {flex-wrap: wrap; gap: .75rem;}
+          div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+            flex: 1 1 200px !important; width: auto !important; min-width: 200px !important;
+          }
+          div[data-testid="stMetricValue"] {font-size: 2rem;}
+        }
         </style>
         """,
         unsafe_allow_html=True,
