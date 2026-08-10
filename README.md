@@ -4,6 +4,11 @@ A small, testable Python research pipeline for Taiwan equities. The project focu
 time-index correctness, reproducibility, and transaction-cost-aware backtesting rather
 than a trading UI or claims of predictive profit.
 
+[![CI](https://github.com/kdeppaei/tw-quant-research-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/kdeppaei/tw-quant-research-lab/actions/workflows/ci.yml)
+[![Live App](https://img.shields.io/badge/Live%20App-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://tw-quant-research-lab.streamlit.app/)
+
+**Live research dashboard:** [tw-quant-research-lab.streamlit.app](https://tw-quant-research-lab.streamlit.app/)
+
 > 繁體中文摘要：本專案以台股日線 OHLCV 示範從資料驗證、因果特徵、次日執行、
 > 每週選股到含成本回測的完整流程。Phase 1 使用合成資料驗證工程正確性，不代表真實績效。
 
@@ -32,7 +37,7 @@ benchmark. Phase 1 uses nine correlated synthetic series only to test the machin
 | 1 | Complete | Offline data, features, targets, momentum, costs, backtest, metrics, tests |
 | 2 | Complete | Dated real-data cache, purged walk-forward ML, fixed final test |
 | 3 | Complete | Research report, limitations, resume, interview notes, code walkthrough |
-| 4 | Blocked on owner approval | Commit, remote creation, and push |
+| 4 | Complete | Public GitHub repo, CI, offline HTML, and Streamlit deployment |
 
 ## Architecture and data flow
 
