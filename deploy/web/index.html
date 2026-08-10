@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Taiwan Equity Quantitative Research Lab</title>
+
+    <!-- Keep the initial graph limited to modules required to bootstrap the app. -->
+    <link rel="modulepreload" href="__INDEX_JS__" crossorigin />
+    <link rel="modulepreload" href="__STREAMLIT_APP_CONTEXT_JS__" crossorigin />
+    <link rel="modulepreload" href="__ROUTES_JS__" crossorigin />
+    <link rel="modulepreload" href="__SCHEMAS_JS__" crossorigin />
+    <link rel="stylesheet" href="__INDEX_CSS__" />
+
+    <!-- These hints are inert until telemetry is explicitly enabled. -->
+    <template id="telemetry-resource-hints">
+      <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+      <link rel="dns-prefetch" href="//www.googletagmanager.com" />
+      <link rel="preconnect" href="https://cdn.segment.com" crossorigin />
+      <link rel="dns-prefetch" href="//cdn.segment.com" />
+    </template>
+    <script>
+      window.ENABLE_TELEMETRY = __ENABLE_TELEMETRY__;
+      window.APP_TELEMETRY_CONFIG = Object.freeze({
+        gtmId: "__GTM_ID__",
+        segmentWriteKey: "__SEGMENT_WRITE_KEY__",
+      });
+
+      (() => {
+        "use strict";
+        if (window.ENABLE_TELEMETRY !== true) return;
+
+        const config = window.APP_TELEMETRY_CONFIG;
+        const hints = document.getElementById("telemetry-resource-hints");
+        document.head.append(hints.content.cloneNode(true));
+
+        if (/^GTM-[A-Z0-9]+$/.test(config.gtmId)) {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+          const gtm = document.createElement("script");
+          gtm.async = true;
+          gtm.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(config.gtmId)}`;
+          document.head.append(gtm);
+        }
+
+        if (/^[A-Za-z0-9_-]{8,}$/.test(config.segmentWriteKey)) {
+          const analytics = (window.analytics = window.analytics || []);
+          for (const method of ["page", "track", "identify", "group", "reset"]) {
+            analytics[method] = (...args) => analytics.push([method, ...args]);
+          }
+          const segment = document.createElement("script");
+          segment.async = true;
+          segment.src =
+            "https://cdn.segment.com/analytics.js/v1/" +
+            `${encodeURIComponent(config.segmentWriteKey)}/analytics.min.js`;
+          document.head.append(segment);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>This application requires JavaScript.</noscript>
+    <div id="root"></div>
+    <script type="module" src="__INDEX_JS__" crossorigin></script>
+  </body>
+</html>

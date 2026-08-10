@@ -65,6 +65,10 @@ src/tw_quant_lab/
 ├── metrics.py      return, risk, activity, and benchmark statistics
 ├── reporting.py    CSV/JSON/PNG/Markdown artifacts
 ├── dashboard.py    shared dashboard data loader + static HTML builder
+├── performance.py  DuckDB/Arrow query path and artifact versioning
+├── async_jobs.py   bounded background Monte Carlo worker registry
+├── security.py     production-safe error references and server-side diagnostics
+├── streamlit_runtime.py  data/resource cache boundaries
 └── streamlit_ui.py interactive research dashboard and period analytics
 ```
 
@@ -114,6 +118,13 @@ dependencies are in `requirements.txt`. The public app includes only derived dai
 portfolio-equity artifacts under `reports/real_data_generated` so it can reproduce the
 dashboard view without downloading prices. Raw OHLCV and model research panels remain
 excluded from Git.
+
+The UI now caches versioned research artifacts, renders large daily tables through
+Apache Arrow, includes a non-blocking background Monte Carlo example, masks production
+exceptions, and disables Streamlit usage telemetry. Self-hosted frontend and reverse
+proxy templates are documented in [ENTERPRISE_DEPLOYMENT.md](ENTERPRISE_DEPLOYMENT.md).
+Streamlit Community Cloud owns its outer HTML shell, so its platform GTM/Segment loader
+and module preloads cannot be replaced from this repository.
 
 Real Yahoo download is an explicit, networked operation and is not used by CI. The
 walk-forward command is local-only after the Parquet cache exists:
@@ -243,7 +254,7 @@ requires data after 2026-08-10 or a separate untouched dataset.
 - Costs are deducted on every rebalance and tested numerically.
 - `test_no_lookahead.py` changes every future OHLCV value and verifies that past
   features and momentum scores remain byte-for-byte equivalent.
-- CI runs ruff, 21 offline tests, and a no-network smoke experiment that also builds the
+- CI runs ruff, 28 offline tests, and a no-network smoke experiment that also builds the
   standalone dashboard on `ubuntu-latest`.
 
 ## Reproducibility

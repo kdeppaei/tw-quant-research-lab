@@ -24,9 +24,11 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = [
+  "duckdb>=1.4,<2",
   "streamlit>=1.60,<2",
 ]
 dev = [
+  "duckdb>=1.4,<2",
   "pytest>=8",
   "pytest-cov>=5",
   "ruff>=0.6",

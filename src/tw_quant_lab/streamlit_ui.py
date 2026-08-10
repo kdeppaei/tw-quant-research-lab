@@ -10,8 +10,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from tw_quant_lab.dashboard import load_dashboard_payload
+from tw_quant_lab.async_jobs import monte_carlo_terminal_statistics
 from tw_quant_lab.metrics import drawdown_series
+from tw_quant_lab.performance import dataframe_to_arrow
+from tw_quant_lab.security import render_safe_error
+from tw_quant_lab.streamlit_runtime import (
+    get_background_job_manager,
+    load_dashboard_payload_for_ui,
+)
 
 
 def strategy_label(name: str) -> str:
@@ -89,6 +95,58 @@ def _format_percent(value: float | None) -> str:
     return "—" if value is None or not np.isfinite(value) else f"{value:.1%}"
 
 
+def _render_background_stress_test(streamlit: Any) -> None:
+    """Submit and inspect a Monte Carlo job without blocking the Streamlit rerun thread."""
+    with streamlit.expander("Background Monte Carlo stress test"):
+        streamlit.caption(
+            "The simulation runs on a shared worker. This page stays responsive while it works."
+        )
+        paths = streamlit.number_input(
+            "Simulation paths",
+            min_value=1_000,
+            max_value=100_000,
+            value=20_000,
+            step=1_000,
+            key="monte_carlo_paths",
+        )
+        if streamlit.button("Run simulation in background", key="run_monte_carlo"):
+            manager = get_background_job_manager()
+            streamlit.session_state["monte_carlo_job_id"] = manager.submit(
+                monte_carlo_terminal_statistics,
+                int(paths),
+                252,
+                0.08,
+                0.20,
+                42,
+            )
+
+        job_id = streamlit.session_state.get("monte_carlo_job_id")
+        if not job_id:
+            return
+        snapshot = get_background_job_manager().snapshot(job_id)
+        if snapshot.status == "running":
+            streamlit.info("Simulation is running. Refresh status in a moment.")
+            streamlit.button("Refresh job status", key="refresh_monte_carlo")
+        elif snapshot.status == "completed":
+            result = snapshot.result
+            result_columns = streamlit.columns(3)
+            result_columns[0].metric("5th percentile return", _format_percent(result["p05_return"]))
+            result_columns[1].metric("Median return", _format_percent(result["median_return"]))
+            result_columns[2].metric(
+                "Loss probability", _format_percent(result["loss_probability"])
+            )
+            streamlit.caption(
+                f"{result['paths']:,} paths · median maximum drawdown "
+                f"{_format_percent(result['median_max_drawdown'])}"
+            )
+        elif snapshot.status == "failed":
+            streamlit.error(
+                f"The background simulation failed. Reference: {snapshot.job_id[:12]}"
+            )
+        else:
+            streamlit.warning("The background job is no longer available. Start a new run.")
+
+
 def render_app(input_dir: str | Path) -> None:
     """Render the complete Streamlit application."""
     import streamlit as st
@@ -136,9 +194,9 @@ def render_app(input_dir: str | Path) -> None:
 
     source = Path(input_dir)
     try:
-        payload = load_dashboard_payload(source)
-    except (FileNotFoundError, ValueError) as error:
-        st.error(str(error))
+        payload = load_dashboard_payload_for_ui(source)
+    except Exception as error:
+        render_safe_error(st, error, context="Dashboard artifact loading failed")
         st.code(
             "python -m tw_quant_lab.cli_data --source sample\n"
             "python -m tw_quant_lab.cli_experiment"
@@ -244,6 +302,24 @@ def render_app(input_dir: str | Path) -> None:
                 lambda value: "—" if pd.isna(value) else f"{value:.1%}"
             ).background_gradient(cmap="RdYlGn", vmin=-0.15, vmax=0.15, axis=None)
             st.dataframe(styled, width="stretch", height=360)
+
+    with st.expander("Arrow-backed selected daily observations"):
+        arrow_frame = period[
+            ["date", "equity", "benchmark", "drawdown", "turnover", "cost", "exposure"]
+        ].rename(columns={"benchmark": "benchmark_equity"})
+        st.dataframe(
+            dataframe_to_arrow(arrow_frame),
+            width="stretch",
+            height=360,
+            hide_index=True,
+        )
+        st.caption(
+            "Large tabular results are passed to Streamlit as an Apache Arrow table. "
+            "Use load_time_series_arrow_for_ui for DuckDB predicate pushdown over "
+            "CSV/Parquet sources."
+        )
+
+    _render_background_stress_test(st)
 
     export = period.rename(columns={"benchmark": "benchmark_equity"}).to_csv(index=False)
     st.download_button(

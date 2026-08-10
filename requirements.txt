@@ -1,4 +1,6 @@
 streamlit>=1.60,<2
+duckdb>=1.4,<2
 matplotlib>=3.8
 numpy>=1.26
 pandas>=2.1
+pyarrow>=14
