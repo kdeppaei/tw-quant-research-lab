@@ -298,10 +298,18 @@ def render_app(input_dir: str | Path) -> None:
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
             ]
-            styled = return_table.style.format(
-                lambda value: "—" if pd.isna(value) else f"{value:.1%}"
-            ).background_gradient(cmap="RdYlGn", vmin=-0.15, vmax=0.15, axis=None)
-            st.dataframe(styled, width="stretch", height=360)
+            return_display = (return_table * 100).reset_index()
+            percentage_columns = {
+                month: st.column_config.NumberColumn(format="%.1f%%")
+                for month in return_table.columns
+            }
+            st.dataframe(
+                dataframe_to_arrow(return_display),
+                column_config=percentage_columns,
+                width="stretch",
+                height=360,
+                hide_index=True,
+            )
 
     with st.expander("Arrow-backed selected daily observations"):
         arrow_frame = period[
