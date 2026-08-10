@@ -104,6 +104,12 @@ Use `tw-quant-ui --input reports/generated` for the deterministic synthetic demo
 `http://localhost:8501` if the browser does not open automatically. The equivalent Make
 targets are `make ui` and `make ui-real`.
 
+The Community Cloud entry point is the root `streamlit_app.py`; its minimal deployment
+dependencies are in `requirements.txt`. The public app includes only derived daily
+portfolio-equity artifacts under `reports/real_data_generated` so it can reproduce the
+dashboard view without downloading prices. Raw OHLCV and model research panels remain
+excluded from Git.
+
 Real Yahoo download is an explicit, networked operation and is not used by CI. The
 walk-forward command is local-only after the Parquet cache exists:
 

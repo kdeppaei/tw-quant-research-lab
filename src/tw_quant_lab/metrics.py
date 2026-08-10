@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
-from tw_quant_lab.backtest import BacktestResult
+if TYPE_CHECKING:
+    from tw_quant_lab.backtest import BacktestResult
 
 
 def drawdown_series(equity: pd.Series) -> pd.Series:

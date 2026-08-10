@@ -7,7 +7,6 @@ from pathlib import Path
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
-from tw_quant_lab import streamlit_app
 from tw_quant_lab.streamlit_ui import filter_period, monthly_returns, period_metrics
 
 
@@ -78,7 +77,8 @@ def test_streamlit_app_loads_and_switches_strategy(tmp_path: Path, monkeypatch) 
     )
     monkeypatch.setenv("TW_QUANT_DASHBOARD_INPUT", str(source))
 
-    app = AppTest.from_file(Path(streamlit_app.__file__), default_timeout=15).run()
+    cloud_entrypoint = Path(__file__).parents[1] / "streamlit_app.py"
+    app = AppTest.from_file(cloud_entrypoint, default_timeout=15).run()
     assert not app.exception
     assert app.selectbox[0].value == "momentum"
     assert len(app.metric) == 9
