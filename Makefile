@@ -1,4 +1,4 @@
-.PHONY: install lint test data experiment report dashboard real-data walk-forward dashboard-real hypothesis smoke clean-generated
+.PHONY: install lint test data experiment report dashboard ui real-data walk-forward dashboard-real ui-real hypothesis smoke clean-generated
 
 install:
 	python -m pip install -e ".[dev]"
@@ -21,6 +21,9 @@ report:
 dashboard: experiment
 	python -m tw_quant_lab.cli_dashboard
 
+ui: experiment
+	python -m tw_quant_lab.cli_streamlit --input reports/generated
+
 real-data:
 	python -m tw_quant_lab.cli_data --config configs/real_data.yaml --source yahoo
 
@@ -29,6 +32,9 @@ walk-forward:
 
 dashboard-real:
 	python -m tw_quant_lab.cli_dashboard --input reports/real_data_generated --output reports/dashboard/real.html
+
+ui-real:
+	python -m tw_quant_lab.cli_streamlit --input reports/real_data_generated
 
 hypothesis:
 	python -m tw_quant_lab.cli_hypothesis

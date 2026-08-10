@@ -59,7 +59,8 @@ src/tw_quant_lab/
 ├── backtest.py     delayed-execution portfolio simulation
 ├── metrics.py      return, risk, activity, and benchmark statistics
 ├── reporting.py    CSV/JSON/PNG/Markdown artifacts
-└── dashboard.py    self-contained offline HTML dashboard builder
+├── dashboard.py    shared dashboard data loader + static HTML builder
+└── streamlit_ui.py interactive research dashboard and period analytics
 ```
 
 ## Quick start on Ubuntu / WSL
@@ -90,6 +91,18 @@ The final command creates a self-contained dashboard at
 `reports/dashboard/index.html`. Double-click that file; it needs no web server, CDN, or
 network connection. Its strategy selector, KPI cards, equity/benchmark chart, drawdown,
 monthly turnover, and return table are rendered from embedded experiment data.
+
+For an interactive UI with strategy selection, date-range filtering, recalculated period
+metrics, charts, and CSV export, install the UI extra and launch Streamlit:
+
+```bash
+python -m pip install -e ".[ui]"
+tw-quant-ui --input reports/real_data_generated
+```
+
+Use `tw-quant-ui --input reports/generated` for the deterministic synthetic demo. Open
+`http://localhost:8501` if the browser does not open automatically. The equivalent Make
+targets are `make ui` and `make ui-real`.
 
 Real Yahoo download is an explicit, networked operation and is not used by CI. The
 walk-forward command is local-only after the Parquet cache exists:
@@ -219,7 +232,7 @@ requires data after 2026-08-10 or a separate untouched dataset.
 - Costs are deducted on every rebalance and tested numerically.
 - `test_no_lookahead.py` changes every future OHLCV value and verifies that past
   features and momentum scores remain byte-for-byte equivalent.
-- CI runs ruff, 18 offline tests, and a no-network smoke experiment that also builds the
+- CI runs ruff, 21 offline tests, and a no-network smoke experiment that also builds the
   standalone dashboard on `ubuntu-latest`.
 
 ## Reproducibility
