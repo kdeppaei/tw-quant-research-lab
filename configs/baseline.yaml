@@ -1,0 +1,37 @@
+data:
+  source: sample
+  path: data/sample/synthetic_ohlcv.csv
+  benchmark: 0050.TW
+  symbols:
+    - 0050.TW
+    - 1101.TW
+    - 1216.TW
+    - 1301.TW
+    - 2303.TW
+    - 2330.TW
+    - 2454.TW
+    - 2881.TW
+    - 2882.TW
+  start: "2022-01-03"
+  periods: 520
+  random_seed: 42
+
+target:
+  horizon: 5
+
+portfolio:
+  top_k: 3
+  max_weight: 0.35
+  allow_cash: true
+
+costs:
+  commission_bps: 14.25
+  sell_tax_bps: 30.0
+  slippage_bps: 5.0
+
+backtest:
+  rebalance_frequency: W-FRI
+  annualization_factor: 252
+  risk_free_rate: 0.0
+
+output_dir: reports/generated

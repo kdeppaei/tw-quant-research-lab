@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Generated or downloaded market data; keep only documentation in Git.
+data/cache/
+data/raw/
+data/sample/*.csv
+data/sample/*.parquet
+
+# Reproducible experiment outputs are generated locally/CI.
+reports/generated/
+reports/real_data_generated/
+reports/hypothesis_lower_turnover_generated/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

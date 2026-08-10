@@ -1,0 +1,7 @@
+data_config: configs/real_data.yaml
+analysis_start: "2018-02-02"
+analysis_end_exclusive: "2024-11-06"
+frequencies:
+  weekly: W-FRI
+  monthly: M
+output_dir: reports/hypothesis_lower_turnover_generated

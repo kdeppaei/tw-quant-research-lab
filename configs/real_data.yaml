@@ -1,0 +1,56 @@
+data:
+  source: yahoo
+  path: data/cache/tw_daily_2016_2026.parquet
+  benchmark: 0050.TW
+  symbols:
+    - 0050.TW
+    - 1101.TW
+    - 1216.TW
+    - 1301.TW
+    - 1303.TW
+    - 2002.TW
+    - 2303.TW
+    - 2308.TW
+    - 2317.TW
+    - 2330.TW
+    - 2357.TW
+    - 2382.TW
+    - 2412.TW
+    - 2454.TW
+    - 2881.TW
+    - 2882.TW
+    - 2886.TW
+    - 2891.TW
+    - 2892.TW
+    - 3008.TW
+    - 3711.TW
+  start: "2016-01-01"
+  end: "2026-08-11"
+  periods: 520
+  random_seed: 42
+  minimum_symbol_coverage: 0.98
+
+target:
+  horizon: 5
+
+portfolio:
+  top_k: 5
+  max_weight: 0.20
+  allow_cash: true
+
+costs:
+  commission_bps: 14.25
+  sell_tax_bps: 30.0
+  slippage_bps: 5.0
+
+backtest:
+  rebalance_frequency: W-FRI
+  annualization_factor: 252
+  risk_free_rate: 0.0
+
+model:
+  min_train_dates: 504
+  prediction_window_dates: 63
+  random_state: 42
+
+output_dir: reports/real_data_generated
