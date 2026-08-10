@@ -50,11 +50,13 @@ Streamlit secrets or an external secret manager for the DSN.
 
 ## Arrow and DuckDB
 
-The visible daily-observation table is converted once to `pyarrow.Table` before it is
-passed to `st.dataframe`. For larger on-disk data, call
-`load_time_series_arrow_for_ui(...)`: DuckDB performs date filtering and column projection
-before returning an Arrow table, avoiding a full Pandas materialization. Identifiers are
-validated and date/path values are parameterized.
+The visible daily-observation table uses Streamlit's Arrow transport from a final Pandas
+UI slice. Direct `pyarrow.Table` rendering is avoided because the deployed Streamlit 1.61
+frontend currently raises a DataFrame rendering error for this payload. For larger
+on-disk data, call `load_time_series_arrow_for_ui(...)`: DuckDB performs date filtering
+and column projection before returning an Arrow table, avoiding a full Pandas
+materialization. Convert only the final filtered result to Pandas for `st.dataframe`.
+Identifiers are validated and date/path values are parameterized.
 
 CSV remains available for the download button because it is an interoperability export,
 not the internal rendering transport. Prefer partitioned Parquet for large research

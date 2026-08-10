@@ -12,7 +12,6 @@ import pandas as pd
 
 from tw_quant_lab.async_jobs import monte_carlo_terminal_statistics
 from tw_quant_lab.metrics import drawdown_series
-from tw_quant_lab.performance import dataframe_to_arrow
 from tw_quant_lab.security import render_safe_error
 from tw_quant_lab.streamlit_runtime import (
     get_background_job_manager,
@@ -169,6 +168,14 @@ def render_app(input_dir: str | Path) -> None:
           padding: .85rem 1rem; border-radius: 16px; min-height: 132px;}
         div[data-testid="stMetricValue"] {font-family: Georgia, serif; color: #102a3a;}
         [data-testid="stSidebar"] {border-right: 1px solid #cbd5d5;}
+        .monthly-table-scroll {overflow-x: auto; border: 1px solid #d7ddd8; border-radius: 12px;}
+        .monthly-return-table {width: 100%; border-collapse: collapse; font-size: .88rem;}
+        .monthly-return-table th, .monthly-return-table td {
+          padding: .55rem .65rem; border-bottom: 1px solid #e3e8e5; text-align: right;
+          white-space: nowrap;
+        }
+        .monthly-return-table th {background: #e8eef0; color: #102a3a;}
+        .monthly-return-table tr:last-child td {border-bottom: 0;}
         @media (max-width: 900px) {
           div[data-testid="stHorizontalBlock"] {flex-wrap: wrap; gap: .75rem;}
           div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
@@ -298,17 +305,18 @@ def render_app(input_dir: str | Path) -> None:
                 "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
             ]
-            return_display = (return_table * 100).reset_index()
-            percentage_columns = {
-                month: st.column_config.NumberColumn(format="%.1f%%")
-                for month in return_table.columns
-            }
-            st.dataframe(
-                dataframe_to_arrow(return_display),
-                column_config=percentage_columns,
-                width="stretch",
-                height=360,
-                hide_index=True,
+            return_display = return_table.map(
+                lambda value: "—" if pd.isna(value) else f"{value:.1%}"
+            ).reset_index()
+            return_html = return_display.to_html(
+                index=False,
+                classes="monthly-return-table",
+                border=0,
+                escape=True,
+            )
+            st.markdown(
+                f'<div class="monthly-table-scroll">{return_html}</div>',
+                unsafe_allow_html=True,
             )
 
     with st.expander("Arrow-backed selected daily observations"):
@@ -316,15 +324,15 @@ def render_app(input_dir: str | Path) -> None:
             ["date", "equity", "benchmark", "drawdown", "turnover", "cost", "exposure"]
         ].rename(columns={"benchmark": "benchmark_equity"})
         st.dataframe(
-            dataframe_to_arrow(arrow_frame),
+            arrow_frame,
             width="stretch",
             height=360,
             hide_index=True,
         )
         st.caption(
-            "Large tabular results are passed to Streamlit as an Apache Arrow table. "
-            "Use load_time_series_arrow_for_ui for DuckDB predicate pushdown over "
-            "CSV/Parquet sources."
+            "Streamlit serializes this DataFrame over its Arrow transport. Use "
+            "load_time_series_arrow_for_ui for DuckDB predicate pushdown over CSV/Parquet "
+            "sources before converting the final UI slice to Pandas."
         )
 
     _render_background_stress_test(st)
