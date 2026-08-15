@@ -9,6 +9,10 @@ than a trading UI or claims of predictive profit.
 
 **Live research dashboard:** [tw-quant-research-lab.streamlit.app](https://tw-quant-research-lab.streamlit.app/)
 
+![Taiwan Equity Quantitative Research Lab dashboard](docs/images/dashboard.jpg)
+
+_The public Streamlit dashboard exposes the selected strategy, evaluation window, benchmark-relative metrics, drawdown, and turnover from tracked derived artifacts._
+
 > 繁體中文摘要：本專案以台股日線 OHLCV 示範從資料驗證、因果特徵、次日執行、
 > 每週選股到含成本回測的完整流程。Phase 1 使用合成資料驗證工程正確性，不代表真實績效。
 
@@ -41,15 +45,17 @@ benchmark. Phase 1 uses nine correlated synthetic series only to test the machin
 
 ## Architecture and data flow
 
-```text
-config.yaml
-    -> validated long OHLCV panel
-    -> causal per-symbol and benchmark features
-    -> next-open five-session targets
-    -> weekly close(t) scores
-    -> open(t+1) capped Top-K target weights
-    -> open-to-open portfolio accounting + costs
-    -> metrics, tables, plots, generated Markdown
+```mermaid
+flowchart LR
+    C["Typed config"] --> D["Validated OHLCV panel"]
+    D --> F["Causal features at close(t)"]
+    F --> V["Purged walk-forward validation"]
+    V --> S["Weekly scores"]
+    S --> E["Next-open execution"]
+    E --> B["Portfolio accounting + costs"]
+    B --> R["Metrics, reports, dashboard"]
+    T["No-lookahead and cost tests"] -. guard .-> F
+    T -. guard .-> B
 ```
 
 ```text
@@ -71,6 +77,14 @@ src/tw_quant_lab/
 ├── streamlit_runtime.py  data/resource cache boundaries
 └── streamlit_ui.py interactive research dashboard and period analytics
 ```
+
+## 60-second interview walkthrough
+
+- **Problem:** build a Taiwan-equity research pipeline without look-ahead leakage, impossible close-price fills, or cost-free performance claims.
+- **Decision:** every feature stops at `close(t)`, orders fill no earlier than `open(t+1)`, and walk-forward folds purge six sessions so five-session targets cannot cross a boundary.
+- **Evidence:** CI runs 28 offline tests; the dated research panel contains 54,076 OHLCV rows and 2,575 aligned sessions, with a predeclared final sequential test.
+- **Engineering judgment:** the ML models underperformed 0050 in the fixed test, and the repository reports that result instead of tuning after the fact. Daily OHLCV also cannot model spreads, queues, or market impact, so the project makes no live-trading claim.
+- **Follow-up:** validate the registered lower-turnover hypothesis on genuinely new post-2026-08-10 data rather than reusing the frozen test.
 
 ## Quick start on Ubuntu / WSL
 
